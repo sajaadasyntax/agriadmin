@@ -75,8 +75,17 @@ export default function AdminHomePage() {
     try {
       setPasswordLoading(true);
       await apiClient.adminResetPassword(selectedUserId, newPassword.trim(), adminKey.trim());
-      setSuccess("Password reset successfully");
+      
+      // Find the selected user to show their name/email in success message
+      const selectedUser = users.find(u => u.id === selectedUserId);
+      const userIdentifier = selectedUser?.name || selectedUser?.email || selectedUser?.phone || selectedUserId;
+      setSuccess(`✅ Password changed successfully for ${userIdentifier}`);
       setNewPassword("");
+      
+      // Auto-dismiss success message after 5 seconds
+      setTimeout(() => {
+        setSuccess(null);
+      }, 5000);
     } catch (err: any) {
       console.error(err);
       setError(err?.message || "Failed to reset password");
@@ -111,12 +120,12 @@ export default function AdminHomePage() {
       </section>
 
       {error && (
-        <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-          {error}
+        <div className="rounded-lg border-2 border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 shadow-sm">
+          <span className="font-semibold">Error:</span> {error}
         </div>
       )}
       {success && (
-        <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        <div className="rounded-lg border-2 border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-sm">
           {success}
         </div>
       )}
